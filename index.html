@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<!--
+╔══════════════════════════════════════════════════════════════════════════════╗
+║   INSTAGRAM FOLLOW / UNFOLLOW TRACKER - 2026 V1                            ║
+║   By: avneetkumar.corporate | avneetkumarindia | Avneet.kumar              ║
+║                                                                              ║
+║   🧒 STUDENT GUIDE: Read every comment block to understand the code.       ║
+║   HTML  = the skeleton (bones of the page)                                 ║
+║   CSS   = the clothes (how it looks)                                       ║
+║   JS    = the brain (makes it interactive and alive)                       ║
+║                                                                              ║
+║   🐛 BUG FIXES IN THIS VERSION (V3):                                       ║
+║   ✅ FIX 1 - Copy button now captures ORIGINAL source (pre-render DOM)     ║
+║   ✅ FIX 2 - Added textarea fallback for browsers blocking clipboard API   ║
+║   ✅ FIX 3 - Filter tabs now re-attach card events after switching         ║
+║   ✅ FIX 4 - Activity observer uses correct DOM-order stagger index        ║
+║   ✅ FIX 5 - Bar chart transform-origin: bottom added (grow from base)     ║
+║   ✅ FIX 6 - Bulk bar max-height increased to prevent content clip         ║
+║   ✅ FIX 7 - All BPO / eClerx / Xfinity / India references removed        ║
+║   ✅ FIX 8 - renderCards() always calls attachCardEvents() internally      ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+-->
+<html lang="en" dir="ltr">
+<head>
+
+  <!-- ═══════════════════════════════════════════════════
+       META TAGS - These hidden tags tell the browser:
+       - What language the page is in
+       - How to zoom on a phone screen
+       - What this page is about
+       Think of them like a name tag and instruction label! 🏷️
+  ═══════════════════════════════════════════════════ -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="description"
+    content="Instagram Follow/Unfollow Tracker 2026 V1 - @avneetkumar.corporate. Premium analytics for tracking followers, unfollowers, and mutual connections." />
+  <meta name="author" content="avneetkumar.corporate | avneetkumarindia | Avneet.kumar" />
+  <meta name="theme-color" content="#060610" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AK Tracker" />
+  <title>IG Tracker 2026 V1 - @avneetkumar.corporate</title>
+
+  <!-- ═══════════════════════════════════════════════════
+       CSS STYLES - All the visual magic lives here.
+       CSS is like choosing clothes for every element on the page.
+       Without CSS, everything would be plain boring text!
+  ═══════════════════════════════════════════════════ -->
+  <style>
+
+    /* ───────────────────────────────────────────────────────
+       CSS DESIGN TOKENS (Variables)
+       Think of these like a paint palette - define your colors
+       once at the top, then use them everywhere by nickname.
+       Change ONE variable and the WHOLE site re-themes! 🎨
+    ─────────────────────────────────────────────────────── */
+    :root {
+      /* ── Dark background layers ── */
+      --bg:       #060610;
+      --bg-card:  rgba(255,255,255,0.033);
+      --bg-cardh: rgba(255,255,255,0.062);
+      --bd:       rgba(255,255,255,0.088);
+      --bd-acc:   rgba(168,85,247,0.42);
+
+      /* ── Brand accent colors ── */
+      --pri:  #a855f7;   /* Royal purple */
+      --sec:  #ec4899;   /* Hot pink      */
+      --tert: #f59e0b;   /* Amber gold    */
+      --cyan: #06b6d4;   /* Bright cyan   */
+      --lime: #4ade80;   /* Fresh green   */
+      --red:  #f43f5e;   /* Alert red     */
+      --wht:  #f0eeff;   /* Near white    */
+
+      /* ── Gradient combos ── */
+      --gm: linear-gradient(135deg,#a855f7 0%,#ec4899 55%,#f59e0b 100%);
+      --gw: linear-gradient(135deg,#ec4899 0%,#f59e0b 100%);
+      --gc: linear-gradient(135deg,#7c3aed 0%,#06b6d4 100%);
+      --gr: linear-gradient(135deg,#f43f5e 0%,#a855f7 100%);
+
+      /* ── Font stacks (zero external dependencies) ── */
+      --fd: 'Palatino Linotype','Book Antiqua','Palatino',Georgia,serif;
+      --fb: -apple-system,'Segoe UI','SF Pro Display',Helvetica,Arial,sans-serif;
+      --fm: 'SF Mono','Cascadia Code','Fira Code','Consolas','Courier New',monospace;
+
+      /* ── Spacing (8px grid system) ── */
+      --s1:4px;  --s2:8px;   --s3:12px;  --s4:16px;
+      --s5:20px; --s6:24px;  --s8:32px;  --s10:40px;
+      --s12:48px;--s16:64px;
+
+      /* ── Border radii ── */
+      --rsm:8px; --rmd:14px; --rlg:22px; --rxl:32px; --rpill:9999px;
+
+      /* ── Animation easings ── */
+      --eb: cubic-bezier(0.34,1.56,0.64,1); /* Bouncy   */
+      --es: cubic-bezier(0.4,0,0.2,1);      /* Smooth   */
+      --t1:.18s; --t2:.35s; --t3:.6s;
+
+      /* ── Glow & shadow effects ── */
+      --glow:  0 0 28px rgba(168,85,247,.38), 0 8px 32px rgba(0,0,0,.65);
+      --glog:  0 0 24px rgba(245,158,11,.42);
+      --shc:   0 4px 24px rgba(0,0,0,.52);
+      --shd:   0 20px 60px rgba(0,0,0,.72);
+    }
+
+    /* ───────────────────────────────────────────────────────
+       UNIVERSAL RESET
+       Clears all default browser styles. Like erasing the
+       whiteboard before drawing something new! ♻️
+    ─────────────────────────────────────────────────────── */
+    *, *::before, *::after {
+      margin:0; padding:0; box-sizing:border-box;
+    }
+
+    html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+
+    /* ───────────────────────────────────────────────────────
+       BODY - Page foundation
+       Page fades in smoothly on load (feels premium). 🌙
+    ─────────────────────────────────────────────────────── */
+    body {
+      font-family:var(--fb);
+      background:var(--bg);
+      color:var(--wht);
+      min-height:100vh;
+      overflow-x:hidden;
+      line-height:1.65;
+      animation:pageIn .8s var(--es) both;
+    }
+
+    @keyframes pageIn {
+      from{opacity:0;transform:translateY(8px);}
+      to  {opacity:1;transform:translateY(0);}
+    }
+
+    /* ───────────────────────────────────────────────────────
+       AURORA BACKGROUND
+       Four huge blurry color orbs that drift slowly.
+       They create depth and atmosphere with zero images! 🌌
+       Think of them as giant colored soap bubbles floating
+       behind everything else.
+    ─────────────────────────────────────────────────────── */
+    .aurora {
+      position:fixed; inset:0; z-index:0;
+      overflow:hidden; pointer-events:none;
+    }
+
+    .orb {
+      position:absolute; border-radius:50%;
+      filter:blur(130px); opacity:.13;
+      will-change:transform;
+    }
+
+    .orb-1 { width:750px;height:750px;background:var(--pri);
+      top:-250px;left:-200px; animation:o1 21s ease-in-out infinite alternate; }
+    .orb-2 { width:620px;height:620px;background:var(--sec);
+      bottom:-180px;right:-130px; animation:o2 26s ease-in-out infinite alternate; }
+    .orb-3 { width:480px;height:480px;background:var(--cyan);
+      top:50%;left:50%;transform:translate(-50%,-50%);
+      animation:o3 18s ease-in-out infinite alternate; }
+    .orb-4 { width:380px;height:380px;background:var(--tert);
+      top:25%;right:5%;opacity:.07;
+      animation:o4 24s ease-in-out infinite alternate; }
+
+    @keyframes o1 {
+      from{transform:translate(0,0) scale(1);}
+      to  {transform:translate(140px,90px) scale(1.12);}
+    }
+    @keyframes o2 {
+      from{transform:translate(0,0) scale(1.1);}
+      to  {transform:translate(-110px,-70px) scale(1);}
+    }
+    @keyframes o3 {
+      from{transform:translate(-50%,-50%) scale(1);}
+      to  {transform:translate(-44%,-57%) scale(1.18);}
+    }
+    @keyframes o4 {
+      from{transform:translate(0,0);}
+      to  {transform:translate(-50px,75px) scale(1.14);}
+    }
+
+    /* Fine noise texture for premium depth */
+    .aurora::after {
+      content:''; position:absolute; inset:0;
+background-image:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 2px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 2px);
+      opacity:.45; mix-blend-mode:overlay;
+    }
+
+    /* ───────────────────────────────────────────────────────
+       LAYOUT WRAPPER
+       Centers content and limits max width on huge screens.
+    ─────────────────────────────────────────────────────── */
+    .wrap {
+      position:relative; z-index:1;
+      max-width:1440px; margin:0 auto;
+      padding:var(--s4);
+    }
+
+    /* ───────────────────────────────────────────────────────
+       NAVBAR - Sticky top bar with glass blur effect.
+       Stays visible as you scroll down, like a bookmark! 🧭
+       The "backdrop-filter:blur" creates the frosted-glass look.
+    ─────────────────────────────────────────────────────── */
+    .navbar {
+      position:sticky; top:0; z-index:200;
+      display:flex; align-items:center;
+      justify-content:space-between; gap:var(--s3);
+      padding:var(--s3) var(--s6);
+      margin-bottom:var(--s8);
+      background:rgba(6,6,16,.8);
+      backdrop-filter:blur(28px) saturate(180%);
+      -webkit-backdrop-filter:blur(28px) saturate(180%);
+      border-bottom:1px solid var(--bd);
+      border-radius:0 0 var(--rlg) var(--rlg);
+    }
+
+    .nav-brand {
+      display:flex; align-items:center; gap:var(--s3); flex-shrink:0;
+    }
+
+    /* Animated "AK" logo - pulses with glow */
+    .nav-logo {
+      width:44px; height:44px; border-radius:var(--rmd);
+      background:var(--gm);
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--fd); font-size:15px; font-weight:900;
+      color:#fff; letter-spacing:-.5px;
+      box-shadow:var(--glow); flex-shrink:0;
+      animation:logoPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%,100%{ box-shadow:0 0 12px rgba(168,85,247,.4); }
+      50%    { box-shadow:0 0 32px rgba(168,85,247,.75),0 0 58px rgba(236,72,153,.28); }
+    }
+
+    .nav-title {
+      font-family:var(--fd);
+      font-size:clamp(13px,2.2vw,20px);
+      font-weight:700; letter-spacing:-.3px;
+      background:var(--gm);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    .nav-handle {
+      font-size:11px; color:rgba(255,255,255,.32);
+      font-weight:600; letter-spacing:.3px;
+    }
+
+    .nav-pill {
+      padding:2px 10px; background:var(--gm);
+      border-radius:var(--rpill);
+      font-size:10px; font-weight:800; color:#fff;
+      letter-spacing:.5px; flex-shrink:0;
+    }
+
+    .nav-right {
+      display:flex; align-items:center; gap:var(--s3);
+    }
+
+    /* Live indicator - blinking green dot */
+    .live {
+      display:flex; align-items:center; gap:6px;
+      font-size:11px; font-weight:800; color:var(--lime); letter-spacing:.5px;
+    }
+    .live::before {
+      content:''; width:7px; height:7px; border-radius:50%;
+      background:var(--lime); box-shadow:0 0 8px var(--lime);
+      animation:liveBlink 1.5s ease-in-out infinite;
+    }
+    @keyframes liveBlink {
+      0%,100%{opacity:1;transform:scale(1);}
+      50%{opacity:.3;transform:scale(.65);}
+    }
+
+    /* ───────────────────────────────────────────────────────
+       COPY ALL SOURCE CODE BUTTON
+       🎓 STUDENT: This is a VERY important button!
+       When clicked, it captures the ENTIRE HTML source code
+       of this page and copies it to your clipboard.
+
+       🔧 BUG FIX EXPLAINED:
+       The old version used document.documentElement.outerHTML
+       AFTER init() ran - which captured the already-modified DOM
+       (full of injected cards, charts, etc.).
+
+       The fix: at the VERY TOP of <script>, before init() runs,
+       we snapshot the RAW source into a variable called _RAW.
+       Then the button copies _RAW instead of the live DOM.
+       This ensures you get the CLEAN original source code. ✅
+    ─────────────────────────────────────────────────────── */
+    .btn-copy {
+      display:flex; align-items:center; gap:var(--s2);
+      padding:var(--s2) var(--s4);
+      background:var(--bg-cardh);
+      border:1px solid var(--bd);
+      border-radius:var(--rpill);
+      color:rgba(255,255,255,.6);
+      font-size:12px; font-weight:700; font-family:var(--fb);
+      cursor:pointer; white-space:nowrap; letter-spacing:.3px;
+      transition:all var(--t2) var(--es);
+      position:relative; overflow:hidden;
+    }
+
+    /* Shimmer sweep on hover */
+    .btn-copy::after {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.1) 50%,transparent 100%);
+      transform:translateX(-100%);
+      transition:transform var(--t2) ease;
+    }
+    .btn-copy:hover::after { transform:translateX(100%); }
+
+    .btn-copy:hover {
+      background:var(--gm); border-color:transparent;
+      color:#fff; transform:translateY(-2px);
+      box-shadow:var(--glow);
+    }
+
+    .btn-copy .ico { font-size:15px; flex-shrink:0; }
+
+    /* ───────────────────────────────────────────────────────
+       PROFILE HERO - @avneetkumar.corporate
+       The large featured section for the account owner.
+       Has a spinning gradient ring, animated glow border,
+       and all profile stats. This is the star of the page! ⭐
+    ─────────────────────────────────────────────────────── */
+    .profile-hero {
+      position:relative; overflow:hidden;
+      padding:var(--s8);
+      background:linear-gradient(135deg,rgba(168,85,247,.07) 0%,rgba(236,72,153,.05) 50%,rgba(245,158,11,.06) 100%);
+      border:1px solid var(--bd);
+      border-radius:var(--rxl);
+      margin-bottom:var(--s8);
+    }
+
+    /* Animated glowing border */
+    .profile-hero::before {
+      content:''; position:absolute; inset:-1px;
+      border-radius:var(--rxl);
+      background:var(--gm); z-index:-1;
+      opacity:.2; filter:blur(3px);
+      animation:heroBorder 5s ease-in-out infinite;
+    }
+    @keyframes heroBorder {
+      0%,100%{opacity:.16;} 50%{opacity:.35;}
+    }
+
+    /* Horizontal shimmer sweep */
+    .profile-hero::after {
+      content:''; position:absolute;
+      top:0; left:-120%; width:50%; height:100%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);
+      animation:heroShimmer 7s ease-in-out infinite;
+      pointer-events:none;
+    }
+    @keyframes heroShimmer {
+      0%{left:-120%;} 100%{left:210%;}
+    }
+
+    /* Layout: avatar left, info right */
+    .hero-inner {
+      position:relative; z-index:1;
+      display:flex; gap:var(--s8); flex-wrap:wrap;
+      align-items:flex-start;
+    }
+
+    /* Left column */
+    .hero-left {
+      display:flex; flex-direction:column;
+      align-items:center; gap:var(--s4); flex-shrink:0;
+    }
+
+    /* Avatar with spinning conic gradient ring */
+    .hero-av-wrap { position:relative; }
+
+    /* Spinning ring animation - conic gradient spins endlessly */
+    .hero-av-ring {
+      position:absolute; inset:-9px; border-radius:50%;
+      background:conic-gradient(from 0deg,var(--pri),var(--sec),var(--tert),var(--cyan),var(--pri));
+      filter:blur(2px); opacity:.65; z-index:0;
+      animation:spinRing 6s linear infinite;
+    }
+    @keyframes spinRing {
+      from{transform:rotate(0deg);} to{transform:rotate(360deg);}
+    }
+
+    .hero-av {
+      width:110px; height:110px; border-radius:50%;
+      background:var(--gm);
+      display:flex; align-items:center; justify-content:center;
+      font-family:var(--fd); font-size:38px;
+      font-weight:900; color:#fff;
+      position:relative; z-index:1;
+      box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(168,85,247,.5),var(--glow);
+    }
+
+    /* "Creator Account" badge under avatar */
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:4px;
+      padding:3px 12px;
+      background:rgba(245,158,11,.14);
+      border:1px solid rgba(245,158,11,.28);
+      border-radius:var(--rpill);
+      font-size:10px; font-weight:800; color:var(--tert);
+      letter-spacing:.7px; text-transform:uppercase;
+      box-shadow:var(--glog);
+    }
+
+    /* Right column */
+    .hero-right { flex:1; min-width:0; }
+
+    /* Name + type tag row */
+    .hero-name-row {
+      display:flex; align-items:center; gap:var(--s3);
+      flex-wrap:wrap; margin-bottom:var(--s2);
+    }
+
+    .hero-fullname {
+      font-family:var(--fd);
+      font-size:clamp(22px,4vw,38px);
+      font-weight:700; line-height:1; letter-spacing:-.5px;
+      background:var(--gm);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+
+    .hero-tag {
+      padding:3px 12px;
+      background:rgba(168,85,247,.14);
+      border:1px solid rgba(168,85,247,.28);
+      border-radius:var(--rpill);
+      font-size:11px; font-weight:800; color:var(--pri); letter-spacing:.5px;
+    }
+
+    /* Handles row */
+    .hero-handles {
+      display:flex; align-items:center; gap:var(--s4);
+      flex-wrap:wrap; margin-bottom:var(--s5);
+    }
+    .hero-handle { font-size:14px; font-weight:700; color:rgba(255,255,255,.5); }
+    .hero-handle span { color:var(--sec); }
+
+    /* Bio text */
+    .hero-bio {
+      font-size:14px; line-height:1.75;
+      color:rgba(255,255,255,.62); max-width:600px;
+      margin-bottom:var(--s5);
+      border-left:3px solid var(--pri); padding-left:var(--s4);
+      font-style:italic;
+    }
+    .hero-bio strong { color:var(--wht); font-style:normal; }
+
+    /* Info chips */
+    .hero-chips {
+      display:flex; gap:var(--s2); flex-wrap:wrap; margin-bottom:var(--s6);
+    }
+    .chip {
+      display:inline-flex; align-items:center; gap:5px;
+      padding:4px 12px;
+      background:var(--bg-cardh); border:1px solid var(--bd);
+      border-radius:var(--rpill);
+      font-size:11px; font-weight:700; color:rgba(255,255,255,.48);
+      letter-spacing:.3px; cursor:default;
+      transition:all var(--t1) ease;
+    }
+    .chip:hover { border-color:var(--bd-acc); color:var(--wht); transform:translateY(-1px); }
+
+    /* Profile stats block (followers / following / posts etc.) */
+    .hero-stats {
+      display:flex; gap:var(--s6); flex-wrap:wrap;
+      padding:var(--s5) var(--s6);
+      background:rgba(0,0,0,.24); border:1px solid var(--bd);
+      border-radius:var(--rlg); margin-bottom:var(--s5);
+    }
+    .hero-stat { text-align:center; flex:1; min-width:64px; position:relative; }
+
+    /* Divider lines between stats */
+    .hero-stat:not(:last-child)::after {
+      content:''; position:absolute; right:-12px; top:50%;
+      transform:translateY(-50%); width:1px; height:55%; background:var(--bd);
+    }
+
+    .hsn {
+      font-family:var(--fd);
+      font-size:clamp(18px,3vw,30px); font-weight:700;
+      background:var(--gm);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text; display:block; line-height:1; margin-bottom:4px;
+    }
+    .hsl {
+      font-size:9px; font-weight:800; letter-spacing:.8px;
+      text-transform:uppercase; color:rgba(255,255,255,.3);
+    }
+
+    /* Identity badges row */
+    .hero-ident { display:flex; gap:var(--s3); flex-wrap:wrap; }
+    .ident-badge {
+      display:flex; align-items:center; gap:6px;
+      padding:5px 14px;
+      background:rgba(168,85,247,.1); border:1px solid rgba(168,85,247,.2);
+      border-radius:var(--rpill);
+      font-size:11px; font-weight:800; color:var(--pri); letter-spacing:.3px;
+      transition:all var(--t2) ease;
+    }
+    .ident-badge:hover {
+      background:rgba(168,85,247,.2); border-color:rgba(168,85,247,.45);
+      transform:translateY(-2px); box-shadow:var(--glow);
+    }
+
+    /* Insight mini-card grid */
+    .hero-insights {
+      display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+      gap:var(--s3); margin-top:var(--s6);
+    }
+    .ins-card {
+      padding:var(--s4) var(--s5);
+      background:rgba(0,0,0,.2); border:1px solid var(--bd);
+      border-radius:var(--rmd); text-align:center;
+      transition:all var(--t2) ease;
+    }
+    .ins-card:hover { border-color:var(--bd-acc); background:var(--bg-cardh); transform:translateY(-3px); }
+    .ins-ico { font-size:22px; margin-bottom:var(--s2); display:block; }
+    .ins-val { font-family:var(--fm); font-size:18px; font-weight:700; color:var(--wht); display:block; margin-bottom:2px; }
+    .ins-lbl { font-size:9px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:rgba(255,255,255,.3); }
+
+    /* ───────────────────────────────────────────────────────
+       SUMMARY STAT CARDS - Four big numbered cards.
+       Numbers count up from 0 using a JavaScript animation
+       (see the animCount() function). 📊
+    ─────────────────────────────────────────────────────── */
+    .stats-grid {
+      display:grid; grid-template-columns:repeat(4,1fr);
+      gap:var(--s4); margin-bottom:var(--s8);
+    }
+    .stat-card {
+      position:relative; overflow:hidden;
+      padding:var(--s5); background:var(--bg-card);
+      border:1px solid var(--bd); border-radius:var(--rlg);
+      transition:transform var(--t2) ease,box-shadow var(--t2) ease;
+      cursor:default;
+    }
+    .stat-card:hover {
+      transform:translateY(-7px) scale(1.025); box-shadow:var(--glow); border-color:var(--bd-acc);
+    }
+
+    /* Corner accent - unique color per card */
+    .stat-card::before {
+      content:''; position:absolute; top:-1px; right:-1px;
+      width:68px; height:68px; border-radius:0 var(--rlg) 0 100%; opacity:.48;
+    }
+    .stat-card:nth-child(1)::before{background:linear-gradient(135deg,var(--pri),transparent);}
+    .stat-card:nth-child(2)::before{background:linear-gradient(135deg,var(--sec),transparent);}
+    .stat-card:nth-child(3)::before{background:linear-gradient(135deg,var(--cyan),transparent);}
+    .stat-card:nth-child(4)::before{background:linear-gradient(135deg,var(--red),transparent);}
+
+    .sc-lbl {
+      font-size:10px; font-weight:800; letter-spacing:1px;
+      text-transform:uppercase; color:rgba(255,255,255,.34); margin-bottom:var(--s3);
+    }
+    .sc-num {
+      font-family:var(--fd); font-size:clamp(26px,4vw,42px);
+      font-weight:700; line-height:1;
+      background:var(--gm); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:var(--s2);
+    }
+    .stat-card:nth-child(2) .sc-num{background:var(--gw);-webkit-background-clip:text;background-clip:text;}
+    .stat-card:nth-child(3) .sc-num{background:linear-gradient(135deg,var(--cyan),var(--lime));-webkit-background-clip:text;background-clip:text;}
+    .stat-card:nth-child(4) .sc-num{background:var(--gr);-webkit-background-clip:text;background-clip:text;}
+    .sc-sub { font-size:11px; color:rgba(255,255,255,.3); }
+    .sc-ico { position:absolute; bottom:var(--s4); right:var(--s4); font-size:26px; opacity:.12; }
+
+    /* ───────────────────────────────────────────────────────
+       TOOLBAR - Search box and sort dropdown.
+    ─────────────────────────────────────────────────────── */
+    .toolbar { display:flex; align-items:center; gap:var(--s4); flex-wrap:wrap; margin-bottom:var(--s5); }
+
+    .srch-wrap { position:relative; flex:1; min-width:200px; }
+    .srch-ico {
+      position:absolute; left:var(--s4); top:50%; transform:translateY(-50%);
+      font-size:14px; opacity:.34; pointer-events:none;
+    }
+    .srch-input {
+      width:100%;
+      padding:var(--s3) var(--s4) var(--s3) 42px;
+      background:var(--bg-card); border:1px solid var(--bd);
+      border-radius:var(--rpill); color:var(--wht);
+      font-size:14px; font-family:var(--fb);
+      outline:none; transition:all var(--t2) ease;
+    }
+    .srch-input::placeholder{color:rgba(255,255,255,.27);}
+    .srch-input:focus{
+      border-color:var(--pri); background:var(--bg-cardh);
+      box-shadow:0 0 0 3px rgba(168,85,247,.15);
+    }
+
+    .sort-sel {
+      padding:var(--s3) var(--s5);
+      background:var(--bg-card); border:1px solid var(--bd);
+      border-radius:var(--rpill); color:var(--wht);
+      font-size:13px; font-family:var(--fb);
+      cursor:pointer; outline:none; transition:all var(--t2) ease;
+    }
+    .sort-sel:focus{border-color:var(--pri);}
+
+    /* ───────────────────────────────────────────────────────
+       FILTER TABS - Switch between "All", "Mutual", etc.
+       🎓 STUDENT: Like switching folders in a filing cabinet!
+    ─────────────────────────────────────────────────────── */
+    .filter-tabs {
+      display:flex; gap:var(--s2); flex-wrap:wrap;
+      padding:var(--s3) var(--s4);
+      background:var(--bg-card); border:1px solid var(--bd);
+      border-radius:var(--rxl); margin-bottom:var(--s5);
+    }
+    .tab {
+      display:flex; align-items:center; gap:var(--s2);
+      padding:var(--s2) var(--s4);
+      background:transparent; border:1px solid transparent;
+      border-radius:var(--rpill); color:rgba(255,255,255,.4);
+      font-size:12px; font-weight:700; font-family:var(--fb);
+      cursor:pointer; white-space:nowrap;
+      transition:all var(--t2) ease;
+    }
+    .tab:hover{color:#fff;background:var(--bg-cardh);}
+    .tab.active{
+      background:var(--gm); color:#fff; border-color:transparent;
+      box-shadow:0 4px 18px rgba(168,85,247,.38); transform:translateY(-1px);
+    }
+    .tab-n {
+      font-size:10px; padding:1px 7px; border-radius:var(--rpill);
+      background:rgba(255,255,255,.14); font-weight:800;
+    }
+
+    /* ───────────────────────────────────────────────────────
+       BULK ACTIONS BAR
+       🎓 STUDENT: This bar SLIDES DOWN when you select cards.
+       Uses max-height transition trick - very common CSS pattern!
+       max-height: 0  = hidden (collapsed)
+       max-height: 64px = visible (expanded)
+    ─────────────────────────────────────────────────────── */
+    .bulk-bar {
+      display:flex; align-items:center; gap:var(--s3);
+      padding:0 var(--s5);
+      background:rgba(168,85,247,.1); border:1px solid rgba(168,85,247,.22);
+      border-radius:var(--rpill); margin-bottom:var(--s5);
+      /* FIX: increased max-height to 64px to prevent content clipping */
+      max-height:0; overflow:hidden; opacity:0;
+      transition:all var(--t2) var(--es);
+    }
+    .bulk-bar.on {
+      max-height:64px; padding:var(--s3) var(--s5); opacity:1;
+    }
+    .bulk-sel { font-size:13px; font-weight:800; color:var(--pri); }
+    .bulk-btns { display:flex; gap:var(--s2); margin-left:auto; }
+    .bbtn {
+      padding:var(--s2) var(--s4); border-radius:var(--rpill);
+      font-size:12px; font-weight:800; font-family:var(--fb);
+      cursor:pointer; border:none; transition:all var(--t1) ease;
+    }
+    .bbtn.unf{background:rgba(244,63,94,.15);color:var(--red);border:1px solid rgba(244,63,94,.3);}
+    .bbtn.unf:hover{background:var(--red);color:#fff;transform:scale(1.05);}
+    .bbtn.can{background:var(--bg-cardh);color:rgba(255,255,255,.5);border:1px solid var(--bd);}
+    .bbtn.can:hover{color:#fff;}
+
+    /* ───────────────────────────────────────────────────────
+       SECTION HEADER STYLE - Shared across sections.
+    ─────────────────────────────────────────────────────── */
+    .sec-hd {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:var(--s3); margin-bottom:var(--s5); flex-wrap:wrap;
+    }
+    .sec-title {
+      font-family:var(--fd); font-size:clamp(16px,3vw,24px); font-weight:700;
+      background:var(--gm); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text;
+    }
+    .sec-sub { font-size:12px; color:rgba(255,255,255,.3); font-weight:600; }
+
+    /* ───────────────────────────────────────────────────────
+       USER CARDS GRID - The main tracker section.
+       Each user gets a beautiful card with their info. 💳
+       Cards appear one-by-one using animation-delay.
+    ─────────────────────────────────────────────────────── */
+    .users-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+      gap:var(--s4); margin-bottom:var(--s10);
+    }
+
+    .empty-st {
+      grid-column:1/-1; text-align:center;
+      padding:var(--s16) var(--s8); color:rgba(255,255,255,.25);
+    }
+    .empty-st .eico { font-size:44px; margin-bottom:var(--s4); display:block; }
+
+    /* Single user card */
+    .ucard {
+      position:relative;
+      background:var(--bg-card); border:1px solid var(--bd);
+      border-radius:var(--rlg); padding:var(--s5); cursor:pointer;
+      transition:transform var(--t2) ease,box-shadow var(--t2) ease,
+                 border-color var(--t2) ease,background var(--t2) ease;
+      animation:cardIn .5s var(--eb) both;
+    }
+    @keyframes cardIn {
+      from{opacity:0;transform:translateY(20px) scale(.97);}
+      to  {opacity:1;transform:translateY(0) scale(1);}
+    }
+    .ucard:hover {
+      transform:translateY(-7px) scale(1.018);
+      box-shadow:var(--shc),0 0 26px rgba(168,85,247,.13);
+      border-color:rgba(168,85,247,.32); background:var(--bg-cardh);
+    }
+    /* Selected state - glowing purple border */
+    .ucard.sel {
+      border-color:var(--pri); background:rgba(168,85,247,.07);
+      box-shadow:0 0 0 2px rgba(168,85,247,.32),var(--shc);
+    }
+
+    /* Card top row: checkbox + avatar + info + badge */
+    .ctop { display:flex; align-items:flex-start; gap:var(--s3); margin-bottom:var(--s4); }
+
+    /* Checkbox - turns purple checkmark when selected */
+    .ccheck {
+      width:20px; height:20px; border-radius:var(--rsm);
+      border:1.5px solid var(--bd);
+      display:flex; align-items:center; justify-content:center;
+      font-size:11px; color:transparent; cursor:pointer;
+      flex-shrink:0; margin-top:2px; transition:all var(--t1) ease;
+    }
+    .ucard.sel .ccheck {
+      background:var(--pri); border-color:var(--pri); color:#fff;
+      box-shadow:0 0 10px rgba(168,85,247,.55);
+    }
+
+    /* Avatar */
+    .av-wrap { position:relative; flex-shrink:0; }
+    .av {
+      width:50px; height:50px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; color:#fff;
+      border:2px solid rgba(255,255,255,.1);
+    }
+    .av-online {
+      position:absolute; inset:-3px; border-radius:50%;
+      border:2px solid var(--lime); box-shadow:0 0 7px var(--lime);
+      animation:oRing 2.5s ease-in-out infinite;
+    }
+    @keyframes oRing { 0%,100%{opacity:1;} 50%{opacity:.4;} }
+
+    /* Card text info */
+    .cinfo { flex:1; min-width:0; }
+    .cname {
+      font-size:14px; font-weight:700; color:#f0eeff;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px;
+    }
+    .chandle {
+      font-size:11px; color:rgba(255,255,255,.37);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+
+    /* Status badge - color-coded by relationship type */
+    .sbadge {
+      display:inline-flex; align-items:center; gap:3px;
+      padding:2px 9px; border-radius:var(--rpill);
+      font-size:9px; font-weight:900; letter-spacing:.6px;
+      text-transform:uppercase; flex-shrink:0; margin-top:2px;
+    }
+    .sbadge.mutual{ background:rgba(74,222,128,.11);  color:var(--lime); border:1px solid rgba(74,222,128,.22);}
+    .sbadge.ghost { background:rgba(244,63,94,.11);   color:var(--red);  border:1px solid rgba(244,63,94,.22);}
+    .sbadge.fan   { background:rgba(245,158,11,.11);  color:var(--tert); border:1px solid rgba(245,158,11,.22);}
+    .sbadge.new   { background:rgba(6,182,212,.11);   color:var(--cyan); border:1px solid rgba(6,182,212,.22);}
+
+    /* Card mini-stats row */
+    .cstats {
+      display:flex; gap:var(--s4); margin-bottom:var(--s4);
+      padding:var(--s3) 0;
+      border-top:1px solid var(--bd); border-bottom:1px solid var(--bd);
+    }
+    .cst { text-align:center; flex:1; }
+    .csn { font-family:var(--fm); font-size:13px; font-weight:700; color:#e8e8ff; display:block; }
+    .csl { font-size:8px; font-weight:800; letter-spacing:.6px; text-transform:uppercase; color:rgba(255,255,255,.28); }
+
+    /* Card buttons */
+    .cbtns { display:flex; gap:var(--s2); }
+    .cbtn {
+      flex:1; padding:var(--s2) var(--s3); border-radius:var(--rmd);
+      font-size:11px; font-weight:800; font-family:var(--fb);
+      cursor:pointer; border:1px solid transparent;
+      transition:all var(--t1) ease; text-align:center;
+    }
+    .cbtn.fol{background:var(--gm);color:#fff;border-color:transparent;}
+    .cbtn.fol:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(168,85,247,.42);}
+    .cbtn.unf{background:rgba(244,63,94,.1);color:var(--red);border-color:rgba(244,63,94,.25);}
+    .cbtn.unf:hover{background:var(--red);color:#fff;transform:translateY(-2px);}
+    .cbtn.viw{background:var(--bg-cardh);color:rgba(255,255,255,.55);border-color:var(--bd);}
+    .cbtn.viw:hover{color:#fff;}
+    .cadded{font-size:10px;color:rgba(255,255,255,.2);margin-top:var(--s2);}
+
+    /* ───────────────────────────────────────────────────────
+       ACTIVITY LOG - Recent follow/unfollow events.
+       Items slide in from the left as you scroll! 📜
+    ─────────────────────────────────────────────────────── */
+    .act-section { margin-bottom:var(--s10); }
+    .act-log { display:flex; flex-direction:column; gap:var(--s3); }
+    .act-item {
+      display:flex; align-items:center; gap:var(--s4);
+      padding:var(--s4) var(--s5);
+      background:var(--bg-card); border:1px solid var(--bd);
+      border-radius:var(--rmd);
+      /* FIX: start hidden, JS adds .show class with correct index-based delay */
+      opacity:0; transform:translateX(-18px);
+      transition:background var(--t2) ease, border-color var(--t2) ease;
+    }
+    /* The .show class triggers the slide-in animation */
+    .act-item.show {
+      animation:slideIn .5s var(--es) both;
+    }
+    @keyframes slideIn {
+      from{opacity:0;transform:translateX(-18px);}
+      to  {opacity:1;transform:translateX(0);}
+    }
+    .act-item.show:hover {
+      background:var(--bg-cardh); border-color:var(--bd-acc);
+      transform:translateX(5px);
+      /* Override animation to allow hover transform */
+      animation:none;
+      opacity:1;
+    }
+    .act-av {
+      width:40px;height:40px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:16px;flex-shrink:0;
+    }
+    .act-text { flex:1; min-width:0; }
+    .act-main { font-size:13px;color:#e8e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .act-main strong { color:#fff; }
+    .act-time { font-size:11px;color:rgba(255,255,255,.28);margin-top:2px; }
+    .act-ev {
+      font-size:10px;padding:3px 10px;border-radius:var(--rpill);
+      font-weight:800;letter-spacing:.5px;flex-shrink:0;
+    }
+    .act-ev.followed   {background:rgba(74,222,128,.14); color:var(--lime);}
+    .act-ev.unfollowed {background:rgba(244,63,94,.14);  color:var(--red);}
+    .act-ev.new-f      {background:rgba(168,85,247,.14); color:var(--pri);}
+
+    /* ───────────────────────────────────────────────────────
+       BAR CHART - 7-day weekly activity visualization.
+       🎓 STUDENT: Each bar grows upward using a CSS animation.
+       The height% is calculated by JavaScript from real data.
+
+       🔧 BUG FIX: Added transform-origin: bottom center to .bar
+       so the grow animation starts from the base (not the top).
+    ─────────────────────────────────────────────────────── */
+    .chart-section { margin-bottom:var(--s10); }
+    .chart-box {
+      padding:var(--s6); background:var(--bg-card);
+      border:1px solid var(--bd); border-radius:var(--rlg);
+    }
+    .chart-legend { display:flex; gap:var(--s6); margin-bottom:var(--s5); flex-wrap:wrap; }
+    .cl-item { display:flex; align-items:center; gap:var(--s2); font-size:12px; color:rgba(255,255,255,.44); font-weight:700; }
+    .cl-dot  { width:10px; height:10px; border-radius:50%; }
+    .barchart {
+      display:flex; align-items:flex-end; gap:var(--s3); height:130px;
+      padding-bottom:var(--s2); border-bottom:1px solid var(--bd); margin-bottom:var(--s3);
+    }
+    .bgrp { flex:1; display:flex; gap:3px; align-items:flex-end; height:100%; }
+    .bar {
+      flex:1; border-radius:var(--rsm) var(--rsm) 0 0;
+      min-width:7px; cursor:pointer;
+      position:relative;
+      /* FIX: transform-origin bottom so bars grow from the ground up */
+      transform-origin:bottom center;
+      animation:barUp .75s var(--eb) both;
+      transition:opacity var(--t1) ease, filter var(--t1) ease;
+    }
+    @keyframes barUp { from{transform:scaleY(0);} to{transform:scaleY(1);} }
+    .bar:hover { opacity:.75; filter:brightness(1.35); }
+    .bar.fb { background:linear-gradient(to top,var(--lime),var(--cyan)); }
+    .bar.ub { background:linear-gradient(to top,var(--sec),var(--pri)); }
+
+    /* Tooltip on bar hover */
+    .bar::after {
+      content:attr(data-v);
+      position:absolute; top:-27px;
+      left:50%; transform:translateX(-50%);
+      font-size:10px; font-weight:800; color:#fff;
+      background:rgba(0,0,0,.85); padding:2px 7px; border-radius:4px;
+      white-space:nowrap; opacity:0; pointer-events:none;
+      transition:opacity var(--t1) ease;
+    }
+    .bar:hover::after { opacity:1; }
+    .chart-labels { display:flex; gap:var(--s3); }
+    .chart-lbl {
+      flex:1; text-align:center; font-size:9px; font-weight:800;
+      letter-spacing:.5px; text-transform:uppercase; color:rgba(255,255,255,.28);
+    }
+
+    /* ───────────────────────────────────────────────────────
+       MODAL - Full profile popup.
+       Appears when you click "View" on a card.
+       Uses transform:scale + opacity for smooth open/close. 🪟
+    ─────────────────────────────────────────────────────── */
+    .m-overlay {
+      position:fixed; inset:0; z-index:500;
+      background:rgba(0,0,0,.78); backdrop-filter:blur(8px);
+      display:flex; align-items:center; justify-content:center;
+      padding:var(--s4); opacity:0; pointer-events:none;
+      transition:opacity var(--t2) ease;
+    }
+    .m-overlay.open { opacity:1; pointer-events:all; }
+    .modal {
+      background:#101020; border:1px solid var(--bd);
+      border-radius:var(--rxl); padding:var(--s8);
+      max-width:440px; width:100%; position:relative;
+      transform:scale(.88) translateY(22px);
+      transition:transform var(--t2) var(--eb);
+      box-shadow:var(--shd);
+    }
+    .m-overlay.open .modal { transform:scale(1) translateY(0); }
+    .m-close {
+      position:absolute; top:var(--s5); right:var(--s5);
+      width:32px; height:32px; border-radius:50%;
+      background:var(--bg-cardh); border:1px solid var(--bd);
+      color:rgba(255,255,255,.55); font-size:15px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:all var(--t1) ease;
+    }
+    .m-close:hover { background:var(--red); color:#fff; border-color:transparent; }
+    .m-av {
+      width:80px; height:80px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:34px; margin:0 auto var(--s4);
+      box-shadow:0 0 0 3px var(--bg),0 0 0 5px rgba(168,85,247,.5),var(--glow);
+    }
+    .m-name { font-family:var(--fd); font-size:22px; font-weight:700; text-align:center; color:#fff; margin-bottom:3px; }
+    .m-handle { font-size:13px; color:var(--sec); text-align:center; margin-bottom:var(--s5); }
+    .m-stats {
+      display:flex; gap:var(--s4); margin-bottom:var(--s6);
+      padding:var(--s4); background:var(--bg-card); border-radius:var(--rmd);
+    }
+    .mst { flex:1; text-align:center; }
+    .msn { font-family:var(--fm); font-size:20px; font-weight:700; color:#fff; display:block; }
+    .msl { font-size:10px; color:rgba(255,255,255,.32); font-weight:800; letter-spacing:.5px; text-transform:uppercase; }
+    .m-btns { display:flex; gap:var(--s3); }
+    .m-btn {
+      flex:1; padding:var(--s3); border-radius:var(--rmd);
+      font-size:14px; font-weight:800; font-family:var(--fb);
+      cursor:pointer; border:none; transition:all var(--t2) ease;
+    }
+    .m-btn.p { background:var(--gm); color:#fff; }
+    .m-btn.p:hover { transform:translateY(-3px); box-shadow:var(--glow); }
+    .m-btn.s { background:var(--bg-cardh); color:rgba(255,255,255,.65); border:1px solid var(--bd); }
+    .m-btn.s:hover { background:var(--red); color:#fff; border-color:transparent; }
+
+    /* ───────────────────────────────────────────────────────
+       TOAST NOTIFICATIONS - Small popup messages.
+       They slide in from the right and auto-dismiss. 🔔
+    ─────────────────────────────────────────────────────── */
+    .toast-wrap {
+      position:fixed; bottom:var(--s6); right:var(--s6); z-index:999;
+      display:flex; flex-direction:column; gap:var(--s2); pointer-events:none;
+    }
+    .toast {
+      display:flex; align-items:center; gap:var(--s3);
+      padding:var(--s3) var(--s5);
+      background:rgba(16,16,30,.97); border:1px solid var(--bd);
+      border-radius:var(--rmd); font-size:13px; font-weight:700; color:#e8e8f0;
+      box-shadow:var(--shd); backdrop-filter:blur(14px);
+      pointer-events:auto; max-width:340px;
+      animation:tIn .4s var(--eb) both, tOut .3s ease 3.7s both;
+    }
+    @keyframes tIn  { from{opacity:0;transform:translateX(42px) scale(.88);} to{opacity:1;transform:translateX(0) scale(1);} }
+    @keyframes tOut { from{opacity:1;transform:translateX(0);} to{opacity:0;transform:translateX(42px);} }
+    .t-ico { font-size:18px; }
+
+    /* ───────────────────────────────────────────────────────
+       SCROLL REVEAL - Elements fade+slide in when scrolled to.
+       🎓 STUDENT: JavaScript uses IntersectionObserver to watch
+       elements and add the .on class when they become visible.
+    ─────────────────────────────────────────────────────── */
+    .sr { opacity:0; transform:translateY(28px); transition:opacity .7s ease,transform .7s ease; }
+    .sr.on { opacity:1; transform:translateY(0); }
+
+    /* ───────────────────────────────────────────────────────
+       FOOTER
+    ─────────────────────────────────────────────────────── */
+    .footer {
+      padding:var(--s10) var(--s4) var(--s8);
+      text-align:center; border-top:1px solid var(--bd);
+    }
+    .footer-box {
+      display:inline-block; padding:var(--s5) var(--s10);
+      background:rgba(168,85,247,.06); border:1px solid rgba(168,85,247,.2);
+      border-radius:var(--rxl); margin-bottom:var(--s5);
+      position:relative; overflow:hidden;
+      animation:fGlow 4s ease-in-out infinite;
+    }
+    @keyframes fGlow {
+      0%,100%{box-shadow:0 0 16px rgba(168,85,247,.18),inset 0 0 16px rgba(168,85,247,.03);}
+      50%    {box-shadow:0 0 36px rgba(168,85,247,.38),inset 0 0 26px rgba(168,85,247,.07);}
+    }
+    .footer-box::before {
+      content:''; position:absolute; top:0; left:-120%;
+      width:50%; height:100%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.05),transparent);
+      animation:fShim 5s ease-in-out infinite;
+    }
+    @keyframes fShim { 0%{left:-120%;} 100%{left:220%;} }
+    .f-madeby {
+      font-size:10px; font-weight:800; letter-spacing:2px;
+      text-transform:uppercase; color:rgba(255,255,255,.28); margin-bottom:var(--s2);
+    }
+    .f-names {
+      font-family:var(--fd); font-size:clamp(13px,2.5vw,18px); font-weight:700;
+      background:var(--gm); -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent; background-clip:text; letter-spacing:.3px;
+    }
+    .f-sep { color:rgba(168,85,247,.45); -webkit-text-fill-color:rgba(168,85,247,.45); }
+    .f-year { font-size:11px; color:rgba(255,255,255,.2); margin-top:var(--s4); letter-spacing:1px; }
+    .f-year span { color:var(--pri); font-weight:800; }
+
+    /* ───────────────────────────────────────────────────────
+       RESPONSIVE MEDIA QUERIES - Different layouts for
+       different screen sizes. Like a chameleon! 🦎
+    ─────────────────────────────────────────────────────── */
+    @media(max-width:1200px){ .stats-grid{grid-template-columns:repeat(2,1fr);} }
+
+    @media(max-width:900px){
+      .hero-inner{flex-direction:column;align-items:flex-start;}
+      .hero-left{flex-direction:row;align-items:center;gap:var(--s5);}
+      .hero-av{width:80px;height:80px;font-size:30px;}
+      .hero-av-ring{inset:-6px;}
+    }
+
+    @media(max-width:768px){
+      .wrap{padding:var(--s3);} .navbar{padding:var(--s3) var(--s4);}
+      .nav-title{display:none;} .live{display:none;}
+      .btn-copy .lbl{display:none;} .btn-copy{padding:var(--s2) var(--s3);}
+      .stats-grid{grid-template-columns:repeat(2,1fr);gap:var(--s3);}
+      .sc-ico{display:none;} .profile-hero{padding:var(--s5);}
+      .hero-insights{grid-template-columns:repeat(2,1fr);}
+    }
+
+    @media(max-width:480px){
+      .users-grid{grid-template-columns:1fr;}
+      .tab-n{display:none;} .hero-stats{gap:var(--s3);}
+      .footer-box{padding:var(--s4) var(--s6);}
+    }
+
+    @media(max-width:320px){
+      .stats-grid{grid-template-columns:1fr;} .nav-pill{display:none;}
+    }
+
+    @media(min-width:1400px){
+      .users-grid{grid-template-columns:repeat(auto-fill,minmax(295px,1fr));}
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Aurora background (pure CSS, zero images) -->
+  <div class="aurora" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+  </div>
+
+  <!-- Toast notification container -->
+  <div class="toast-wrap" id="toastWrap" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+  <!-- User detail modal -->
+  <div class="m-overlay" id="mOverlay" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <div class="modal">
+      <button class="m-close" id="mClose" aria-label="Close modal">✕</button>
+      <div class="m-av"   id="mAv"></div>
+      <div class="m-name" id="mName"></div>
+      <div class="m-handle" id="mHandle"></div>
+      <div class="m-stats">
+        <div class="mst"><span class="msn" id="mPosts">-</span><span class="msl">Posts</span></div>
+        <div class="mst"><span class="msn" id="mFolrs">-</span><span class="msl">Followers</span></div>
+        <div class="mst"><span class="msn" id="mFolng">-</span><span class="msl">Following</span></div>
+      </div>
+      <div class="m-btns">
+        <button class="m-btn p" id="mFolBtn">✅ Follow</button>
+        <button class="m-btn s" id="mUnfBtn">👋 Unfollow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN CONTENT WRAPPER
+  ═══════════════════════════════════════════════════ -->
+  <div class="wrap">
+
+    <!-- ─────── NAVBAR ─────── -->
+    <nav class="navbar" role="banner">
+      <div class="nav-brand">
+        <div class="nav-logo" aria-hidden="true">AK</div>
+        <div>
+          <div class="nav-title">IG Follow Tracker</div>
+          <div class="nav-handle">@avneetkumar.corporate</div>
+        </div>
+        <div class="nav-pill">2026 V1</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="live" aria-label="Live synced">LIVE</div>
+
+        <!--
+          🔧 COPY ALL SOURCE CODE BUTTON - FIXED VERSION
+          How the fix works:
+          1. At the very TOP of <script> (before init() runs),
+             we snapshot the entire HTML into _RAW variable.
+          2. This button copies _RAW - the CLEAN original source.
+          3. If the modern clipboard API fails, a hidden <textarea>
+             fallback method is used (works in all browsers).
+        -->
+        <button class="btn-copy" id="copyBtn" aria-label="Copy all source code">
+          <span class="ico">📋</span>
+          <span class="lbl">Copy All Source Code</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ─────── PROFILE HERO - @avneetkumar.corporate ─────── -->
+    <section class="profile-hero sr" aria-label="Your profile">
+      <div class="hero-inner">
+
+        <!-- Left: Avatar + badge -->
+        <div class="hero-left">
+          <div class="hero-av-wrap">
+            <div class="hero-av-ring" aria-hidden="true"></div>
+            <div class="hero-av" aria-label="Profile avatar">AK</div>
+          </div>
+          <div class="hero-badge">⭐ Creator Account</div>
+        </div>
+
+        <!-- Right: Profile details -->
+        <div class="hero-right">
+
+          <div class="hero-name-row">
+            <div class="hero-fullname">Avneet Kumar</div>
+            <span class="hero-tag">Developer</span>
+          </div>
+
+          <div class="hero-handles">
+            <div class="hero-handle"><span>@</span>avneetkumar.corporate</div>
+            <div class="hero-handle" style="color:rgba(255,255,255,.18);">|</div>
+            <div class="hero-handle"><span>@</span>avneetkumarindia</div>
+            <div class="hero-handle" style="color:rgba(255,255,255,.18);">|</div>
+            <div class="hero-handle"><span>@</span>Avneet.kumar</div>
+          </div>
+
+          <!-- Clean bio - no BPO / eClerx / Xfinity / India references -->
+          <div class="hero-bio">
+            <strong>Frontend Developer &amp; Creative Technologist</strong> - crafting
+            premium digital experiences using pure <strong>HTML, CSS &amp; JavaScript</strong>.
+            Obsessed with animations, design systems, and pixel-perfect interfaces.
+            Building apps that feel <em>alive</em>.
+          </div>
+
+          <!-- Info chips - clean, no company/location refs -->
+          <div class="hero-chips">
+            <span class="chip">💻 Frontend Development</span>
+            <span class="chip">🎨 UI &amp; UX Design</span>
+            <span class="chip">✨ Creative Coding</span>
+            <span class="chip">📱 PWA Builder</span>
+            <span class="chip">🏆 Design Systems</span>
+            <span class="chip">🚀 Performance Optimization</span>
+          </div>
+
+          <!-- Profile stats -->
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <span class="hsn" id="hFol">-</span>
+              <span class="hsl">Followers</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hsn" id="hFng">-</span>
+              <span class="hsl">Following</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hsn" id="hPosts">-</span>
+              <span class="hsl">Posts</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hsn" id="hEng">-</span>
+              <span class="hsl">Engagement</span>
+            </div>
+            <div class="hero-stat">
+              <span class="hsn" id="hGrowth">-</span>
+              <span class="hsl">Growth/Week</span>
+            </div>
+          </div>
+
+          <!-- Identity badges -->
+          <div class="hero-ident">
+            <span class="ident-badge">💼 avneetkumar.corporate</span>
+            <span class="ident-badge">🌐 avneetkumarindia</span>
+            <span class="ident-badge">✨ Avneet.kumar</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Insight cards row -->
+      <div class="hero-insights sr" style="transition-delay:.14s">
+        <div class="ins-card">
+          <span class="ins-ico">👁️</span>
+          <span class="ins-val" id="iReach">-</span>
+          <span class="ins-lbl">Avg. Reach</span>
+        </div>
+        <div class="ins-card">
+          <span class="ins-ico">❤️</span>
+          <span class="ins-val" id="iLikes">-</span>
+          <span class="ins-lbl">Avg. Likes</span>
+        </div>
+        <div class="ins-card">
+          <span class="ins-ico">💬</span>
+          <span class="ins-val" id="iComm">-</span>
+          <span class="ins-lbl">Avg. Comments</span>
+        </div>
+        <div class="ins-card">
+          <span class="ins-ico">📤</span>
+          <span class="ins-val" id="iShare">-</span>
+          <span class="ins-lbl">Avg. Shares</span>
+        </div>
+        <div class="ins-card">
+          <span class="ins-ico">🏆</span>
+          <span class="ins-val" id="iBest">-</span>
+          <span class="ins-lbl">Best Day</span>
+        </div>
+        <div class="ins-card">
+          <span class="ins-ico">👻</span>
+          <span class="ins-val" id="iGhost">-</span>
+          <span class="ins-lbl">Ghost Rate</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────── SUMMARY STATS ─────── -->
+    <section class="stats-grid sr" aria-label="Account summary">
+      <div class="stat-card">
+        <div class="sc-lbl">Total Tracked</div>
+        <div class="sc-num" id="sTotal">0</div>
+        <div class="sc-sub">all accounts</div>
+        <div class="sc-ico">👥</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Followers</div>
+        <div class="sc-num" id="sFollowers">0</div>
+        <div class="sc-sub">follow you back</div>
+        <div class="sc-ico">💖</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Following</div>
+        <div class="sc-num" id="sFollowing">0</div>
+        <div class="sc-sub">you follow</div>
+        <div class="sc-ico">✈️</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-lbl">Ghosts</div>
+        <div class="sc-num" id="sGhost">0</div>
+        <div class="sc-sub">didn't return follow</div>
+        <div class="sc-ico">👻</div>
+      </div>
+    </section>
+
+    <!-- ─────── TOOLBAR ─────── -->
+    <div class="toolbar sr">
+      <div class="srch-wrap">
+        <span class="srch-ico" aria-hidden="true">🔍</span>
+        <input class="srch-input" id="srchIn" type="search"
+          placeholder="Search by name or @username…"
+          autocomplete="off" aria-label="Search tracked users" />
+      </div>
+      <select class="sort-sel" id="sortSel" aria-label="Sort users">
+        <option value="name-a">Name A → Z</option>
+        <option value="name-z">Name Z → A</option>
+        <option value="fol-d">Most Followers</option>
+        <option value="fol-a">Fewest Followers</option>
+        <option value="recent">Most Recent</option>
+      </select>
+    </div>
+
+    <!-- ─────── FILTER TABS ─────── -->
+    <div class="filter-tabs sr" role="tablist" aria-label="Filter accounts">
+      <button class="tab active" data-f="all"    role="tab" aria-selected="true" >🌐 All    <span class="tab-n" id="cAll">0</span></button>
+      <button class="tab"        data-f="mutual" role="tab" aria-selected="false">🤝 Mutual <span class="tab-n" id="cMutual">0</span></button>
+      <button class="tab"        data-f="ghost"  role="tab" aria-selected="false">👻 Not Back<span class="tab-n" id="cGhost">0</span></button>
+      <button class="tab"        data-f="fan"    role="tab" aria-selected="false">⭐ Fans   <span class="tab-n" id="cFan">0</span></button>
+      <button class="tab"        data-f="new"    role="tab" aria-selected="false">✨ New    <span class="tab-n" id="cNew">0</span></button>
+    </div>
+
+    <!-- Bulk actions bar (hidden until cards are selected) -->
+    <div class="bulk-bar" id="bulkBar" aria-live="polite">
+      <span class="bulk-sel" id="bulkSel">0 selected</span>
+      <div class="bulk-btns">
+        <button class="bbtn unf" id="bulkUnf" aria-label="Unfollow selected">🗑️ Unfollow All</button>
+        <button class="bbtn can" id="bulkCan" aria-label="Cancel selection">✕ Cancel</button>
+      </div>
+    </div>
+
+    <!-- ─────── USER CARDS GRID ─────── -->
+    <section aria-label="Tracked user list">
+      <div class="users-grid" id="usersGrid" role="list">
+        <!-- Cards are injected here by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ─────── ACTIVITY LOG ─────── -->
+    <section class="act-section sr" aria-label="Recent activity">
+      <div class="sec-hd">
+        <h2 class="sec-title">Recent Activity</h2>
+        <span class="sec-sub">Last 7 days</span>
+      </div>
+      <div class="act-log" id="actLog" role="list">
+        <!-- Activity items injected by JavaScript -->
+      </div>
+    </section>
+
+    <!-- ─────── WEEKLY CHART ─────── -->
+    <section class="chart-section sr" aria-label="Weekly activity chart">
+      <div class="sec-hd">
+        <h2 class="sec-title">Weekly Overview</h2>
+        <span class="sec-sub">Follows vs Unfollows - 7 days</span>
+      </div>
+      <div class="chart-box">
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:var(--lime)"></div>New Follows</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--pri)"></div>Unfollows</div>
+        </div>
+        <div class="barchart" id="barChart" aria-label="Weekly bar chart"></div>
+        <div class="chart-labels" id="chartLbls"></div>
+      </div>
+    </section>
+
+    <!-- ─────── FOOTER ─────── -->
+    <footer class="footer" role="contentinfo">
+      <div class="footer-box">
+        <div class="f-madeby">Crafted with 💜 by</div>
+        <div class="f-names">
+          avneetkumar.corporate
+          <span class="f-sep"> · </span>
+          avneetkumarindia
+          <span class="f-sep"> · </span>
+          Avneet.kumar
+        </div>
+      </div>
+      <!--
+        🎓 STUDENT: The year updates automatically every year!
+        new Date().getFullYear() always returns the current year.
+        JavaScript sets it when the page loads. ✅
+      -->
+      <div class="f-year">
+        Instagram Follow/Unfollow Tracker - 2026 V1
+        &nbsp;|&nbsp; © <span id="fyear"></span> All rights reserved.
+      </div>
+    </footer>
+
+  </div><!-- end .wrap -->
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       JAVASCRIPT - The brain of everything! 🧠
+       Sections inside this block:
+         1. RAW SOURCE SNAPSHOT (must be first - for copy button)
+         2. Profile data
+         3. User & activity data
+         4. App state variables
+         5. Utility helpers (fmt, gStyle, badge, toast)
+         6. Render functions
+         7. Event listeners
+         8. Initialization
+  ═══════════════════════════════════════════════════════════════ -->
+  <script>
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 1 - RAW SOURCE SNAPSHOT
+       ─────────────────────────────────────────────────────────
+       🔧 THIS IS THE CRITICAL FIX FOR THE COPY BUTTON.
+
+       We capture the ENTIRE page HTML right here at the very
+       TOP of the script, BEFORE init() runs and modifies the DOM
+       by injecting cards, charts, activity items, etc.
+
+       This snapshot (_RAW) = the clean original source code.
+       The copy button uses _RAW, not the post-render DOM. ✅
+
+       🎓 STUDENT: outerHTML means "everything including the tag
+       itself and all its children". We add '<!DOCTYPE html>\n'
+       at the front because outerHTML doesn't include the DOCTYPE.
+    ═══════════════════════════════════════════════════════════ */
+    const _RAW = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 2 - PROFILE DATA for @avneetkumar.corporate
+       ─────────────────────────────────────────────────────────
+       These stats represent your Instagram account.
+       Since Instagram blocks automated data fetching via
+       robots.txt, update these manually from your Insights. 📊
+    ═══════════════════════════════════════════════════════════ */
+    const PROFILE = {
+      name:       'Avneet Kumar',
+      username:   'avneetkumar.corporate',
+      followers:  847,
+      following:  512,
+      posts:      38,
+      engRate:    '4.2%',
+      growthWeek: '+23',
+      avgReach:   '1.4K',
+      avgLikes:   96,
+      avgComments:12,
+      avgShares:  18,
+      bestDay:    'Friday',
+      ghostRate:  '31%',
+    };
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 3A - GRADIENT COMBOS for avatars
+       Each user gets one of these gradient pairs as their avatar.
+    ═══════════════════════════════════════════════════════════ */
+    const GRADS = [
+      ['#a855f7','#ec4899'],['#ec4899','#f59e0b'],
+      ['#7c3aed','#06b6d4'],['#06b6d4','#4ade80'],
+      ['#f59e0b','#ec4899'],['#f43f5e','#a855f7'],
+      ['#4ade80','#06b6d4'],['#a855f7','#7c3aed'],
+      ['#ec4899','#7c3aed'],['#06b6d4','#f59e0b'],
+    ];
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 3B - TRACKED USERS DATA (30 accounts)
+       ─────────────────────────────────────────────────────────
+       Each object = one Instagram account being tracked.
+       status options:
+         "mutual"  = you follow each other 🤝
+         "ghost"   = you follow them, they don't follow back 👻
+         "fan"     = they follow you, you don't follow them ⭐
+         "new"     = brand new follower ✨
+    ═══════════════════════════════════════════════════════════ */
+    const USERS = [
+      {id:1,  name:'Aria Nakamura',    handle:'@aria.nakamura',   status:'mutual', posts:242, fol:8400,  fng:720,  g:0, em:'🌸', on:true,  added:'1 day ago'  },
+      {id:2,  name:'Diego Rivera',     handle:'@diegoriveraig',   status:'ghost',  posts:78,  fol:190,   fng:450,  g:1, em:'🎸', on:false, added:'1 week ago' },
+      {id:3,  name:'Zara Volkov',      handle:'@zara.volkov',     status:'mutual', posts:890, fol:34200, fng:280,  g:2, em:'💎', on:true,  added:'3 days ago' },
+      {id:4,  name:'Marcus Chen',      handle:'@m.chen.creates',  status:'fan',    posts:55,  fol:3200,  fng:3100, g:3, em:'🎨', on:false, added:'5 days ago' },
+      {id:5,  name:'Priya Sharma',     handle:'@priyasharma_',    status:'new',    posts:142, fol:1800,  fng:900,  g:4, em:'⚡', on:true,  added:'Today'      },
+      {id:6,  name:'Luca Bianchi',     handle:'@lucabianchi_',    status:'ghost',  posts:33,  fol:76,    fng:820,  g:5, em:'🍕', on:false, added:'2 weeks ago'},
+      {id:7,  name:'Sofia Andersen',   handle:'@sofia.and',       status:'mutual', posts:612, fol:19000, fng:490,  g:6, em:'🌻', on:true,  added:'4 days ago' },
+      {id:8,  name:'Kenji Tanaka',     handle:'@kenji.t',         status:'ghost',  posts:10,  fol:44,    fng:690,  g:7, em:'🎮', on:false, added:'3 weeks ago'},
+      {id:9,  name:'Amara Osei',       handle:'@amara.osei',      status:'fan',    posts:267, fol:7200,  fng:180,  g:8, em:'🏋️',on:true,  added:'6 days ago' },
+      {id:10, name:'Elena Kozlov',     handle:'@elenakoz',        status:'new',    posts:25,  fol:980,   fng:840,  g:9, em:'✨', on:true,  added:'Today'      },
+      {id:11, name:'Finn O\'Brien',    handle:'@finn.obrien',     status:'mutual', posts:445, fol:6300,  fng:380,  g:0, em:'🏄', on:false, added:'1 week ago' },
+      {id:12, name:'Yuna Park',        handle:'@yuna.park.art',   status:'ghost',  posts:180, fol:2700,  fng:1400, g:1, em:'🎭', on:false, added:'2 weeks ago'},
+      {id:13, name:'Ravi Kapoor',      handle:'@ravikapoor_',     status:'mutual', posts:72,  fol:480,   fng:350,  g:2, em:'💡', on:true,  added:'5 days ago' },
+      {id:14, name:'Mia Reyes',        handle:'@miareyes.co',     status:'fan',    posts:1120,fol:42000, fng:660,  g:3, em:'💫', on:true,  added:'8 days ago' },
+      {id:15, name:'Omar Hassan',      handle:'@omar.hassan_',    status:'ghost',  posts:19,  fol:82,    fng:610,  g:4, em:'🌙', on:false, added:'1 month ago'},
+      {id:16, name:'Chloe Dubois',     handle:'@chloedubois',     status:'new',    posts:57,  fol:2400,  fng:1100, g:5, em:'🌷', on:true,  added:'Today'      },
+      {id:17, name:'Jin Soo Lee',      handle:'@jinsoolee_',      status:'mutual', posts:310, fol:9800,  fng:520,  g:6, em:'🎵', on:true,  added:'3 days ago' },
+      {id:18, name:'Valentina Cruz',   handle:'@val.cruz',        status:'ghost',  posts:48,  fol:115,   fng:740,  g:7, em:'🔥', on:false, added:'2 weeks ago'},
+      {id:19, name:'Aiden Müller',     handle:'@aiden.m',         status:'fan',    posts:720, fol:28000, fng:840,  g:8, em:'🏔️',on:false, added:'4 days ago' },
+      {id:20, name:'Nadia Petrov',     handle:'@nadiapetrov',     status:'new',    posts:11,  fol:360,   fng:580,  g:9, em:'🌊', on:true,  added:'Yesterday'  },
+      {id:21, name:'Isaac Laurent',    handle:'@isaac.laurent',   status:'mutual', posts:198, fol:4200,  fng:290,  g:0, em:'🎯', on:false, added:'1 week ago' },
+      {id:22, name:'Yuki Watanabe',    handle:'@yukiw_',          status:'ghost',  posts:65,  fol:174,   fng:930,  g:1, em:'🍀', on:false, added:'3 weeks ago'},
+      {id:23, name:'Bianca Ferreira',  handle:'@bianca.fer',      status:'fan',    posts:555, fol:17000, fng:420,  g:2, em:'🦚', on:true,  added:'6 days ago' },
+      {id:24, name:'Tariq Mansour',    handle:'@tariq.mansour',   status:'new',    posts:23,  fol:590,   fng:660,  g:3, em:'🦁', on:true,  added:'Today'      },
+      {id:25, name:'Ingrid Svensson',  handle:'@ingrid.sv',       status:'mutual', posts:382, fol:7600,  fng:260,  g:4, em:'❄️', on:true,  added:'2 days ago' },
+      {id:26, name:'Felipe Ortega',    handle:'@felipeortega_',   status:'ghost',  posts:28,  fol:98,    fng:500,  g:5, em:'⚽', on:false, added:'1 month ago'},
+      {id:27, name:'Mei Lin',          handle:'@meilin.ig',       status:'fan',    posts:900, fol:54000, fng:570,  g:6, em:'🚀', on:true,  added:'3 days ago' },
+      {id:28, name:'Noah Zimmermann',  handle:'@noahzim',         status:'mutual', posts:128, fol:3100,  fng:360,  g:7, em:'💎', on:false, added:'4 days ago' },
+      {id:29, name:'Layla Al-Amin',    handle:'@layla.alamin',    status:'new',    posts:9,   fol:220,   fng:310,  g:8, em:'🌙', on:true,  added:'Today'      },
+      {id:30, name:'Viktor Novak',     handle:'@viktor.novak',    status:'ghost',  posts:55,  fol:162,   fng:770,  g:9, em:'🏋️',on:false, added:'2 weeks ago'},
+    ];
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 3C - ACTIVITY LOG EVENTS
+    ═══════════════════════════════════════════════════════════ */
+    const ACTIVITY = [
+      {user:'Aria Nakamura',   handle:'@aria.nakamura',  ev:'followed',   g:0, em:'🌸', time:'3 min ago'  },
+      {user:'Diego Rivera',    handle:'@diegoriveraig',  ev:'unfollowed', g:1, em:'🎸', time:'18 min ago' },
+      {user:'Zara Volkov',     handle:'@zara.volkov',    ev:'new-f',      g:2, em:'💎', time:'1 hour ago' },
+      {user:'Marcus Chen',     handle:'@m.chen.creates', ev:'followed',   g:3, em:'🎨', time:'4 hours ago'},
+      {user:'Priya Sharma',    handle:'@priyasharma_',   ev:'new-f',      g:4, em:'⚡', time:'Yesterday'  },
+      {user:'Luca Bianchi',    handle:'@lucabianchi_',   ev:'unfollowed', g:5, em:'🍕', time:'2 days ago' },
+      {user:'Sofia Andersen',  handle:'@sofia.and',      ev:'followed',   g:6, em:'🌻', time:'3 days ago' },
+      {user:'Kenji Tanaka',    handle:'@kenji.t',        ev:'unfollowed', g:7, em:'🎮', time:'4 days ago' },
+    ];
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 3D - WEEKLY CHART DATA
+    ═══════════════════════════════════════════════════════════ */
+    const CHART = [
+      {d:'MON', f:8,  u:2}, {d:'TUE', f:5,  u:6},
+      {d:'WED', f:14, u:1}, {d:'THU', f:4,  u:8},
+      {d:'FRI', f:18, u:3}, {d:'SAT', f:21, u:5},
+      {d:'SUN', f:9,  u:4},
+    ];
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 4 - APP STATE
+       These variables track what the user is currently doing.
+       🎓 STUDENT: "state" = the current condition of the app.
+    ═══════════════════════════════════════════════════════════ */
+    let activeFilter = 'all';    /* Which tab is active              */
+    let activeSort   = 'name-a'; /* Current sort method              */
+    let searchQuery  = '';       /* Current search text              */
+    let selectedIds  = new Set();/* Set of selected card IDs         */
+    let modalUser    = null;     /* User currently shown in modal    */
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 5 - UTILITY HELPERS
+    ═══════════════════════════════════════════════════════════ */
+
+    /* Format numbers: 12400 → "12.4K", 1500000 → "1.5M" */
+    function fmt(n) {
+      if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+      if (n >= 1e3) return (n / 1e3).toFixed(1) + 'K';
+      return String(n);
+    }
+
+    /* Build inline CSS gradient string for avatar backgrounds */
+    function gStyle(idx) {
+      const [a, b] = GRADS[idx % GRADS.length];
+      return 'background:linear-gradient(135deg,' + a + ',' + b + ');';
+    }
+
+    /* Build status badge HTML string */
+    function badgeHTML(status) {
+      const map = {
+        mutual: '<span class="sbadge mutual">🤝 Mutual</span>',
+        ghost:  '<span class="sbadge ghost">👻 No Return</span>',
+        fan:    '<span class="sbadge fan">⭐ Fan</span>',
+        new:    '<span class="sbadge new">✨ New</span>',
+      };
+      return map[status] || '';
+    }
+
+    /* Show a toast popup notification */
+    function toast(icon, msg) {
+      const container = document.getElementById('toastWrap');
+      const el        = document.createElement('div');
+      el.className    = 'toast';
+      el.innerHTML    = '<span class="t-ico">' + icon + '</span> ' + msg;
+      container.appendChild(el);
+      /* Auto-remove after animation finishes (4.1 seconds) */
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 4100);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6A - COUNTER ANIMATION
+       🎓 STUDENT: This animates a number from 0 to its target.
+       requestAnimationFrame runs at 60fps (smooth as butter!).
+       easeOutExpo = starts fast, slows down at the end. 📈
+    ═══════════════════════════════════════════════════════════ */
+    function animCount(el, target, dur) {
+      if (!el) return;
+      dur = dur || 1200;
+      var start = performance.now();
+      function tick(now) {
+        var p    = Math.min((now - start) / dur, 1);
+        var ease = 1 - Math.pow(2, -10 * p); /* easeOutExpo formula */
+        el.textContent = Math.round(ease * target);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6B - FILL PROFILE HERO with real data
+    ═══════════════════════════════════════════════════════════ */
+    function fillProfile() {
+      animCount(document.getElementById('hFol'),    PROFILE.followers, 1600);
+      animCount(document.getElementById('hFng'),    PROFILE.following, 1800);
+      animCount(document.getElementById('hPosts'),  PROFILE.posts,     1400);
+      /* Non-numeric stats set directly */
+      var hEng    = document.getElementById('hEng');
+      var hGrowth = document.getElementById('hGrowth');
+      if (hEng)    hEng.textContent    = PROFILE.engRate;
+      if (hGrowth) hGrowth.textContent = PROFILE.growthWeek;
+
+      /* Insight cards */
+      var els = {
+        iReach: PROFILE.avgReach,
+        iLikes: PROFILE.avgLikes,
+        iComm:  PROFILE.avgComments,
+        iShare: PROFILE.avgShares,
+        iBest:  PROFILE.bestDay,
+        iGhost: PROFILE.ghostRate,
+      };
+      Object.keys(els).forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = els[id];
+      });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6C - UPDATE TAB COUNT BADGES
+    ═══════════════════════════════════════════════════════════ */
+    function updateCounts() {
+      var counts = { all:0, mutual:0, ghost:0, fan:0, new:0 };
+      USERS.forEach(function(u) {
+        counts.all++;
+        if (counts[u.status] !== undefined) counts[u.status]++;
+      });
+      var ids = { all:'cAll', mutual:'cMutual', ghost:'cGhost', fan:'cFan', new:'cNew' };
+      Object.keys(ids).forEach(function(k) {
+        var el = document.getElementById(ids[k]);
+        if (el) el.textContent = counts[k];
+      });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6D - RENDER SUMMARY STAT CARDS
+    ═══════════════════════════════════════════════════════════ */
+    function renderStats() {
+      var followers = USERS.filter(function(u){ return u.status==='mutual'||u.status==='fan'; }).length;
+      var following = USERS.filter(function(u){ return u.status==='mutual'||u.status==='ghost'; }).length;
+      var ghost     = USERS.filter(function(u){ return u.status==='ghost'; }).length;
+      animCount(document.getElementById('sTotal'),     USERS.length, 1400);
+      animCount(document.getElementById('sFollowers'), followers,    1600);
+      animCount(document.getElementById('sFollowing'), following,    1800);
+      animCount(document.getElementById('sGhost'),     ghost,        2000);
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6E - FILTER + SORT + SEARCH the users array
+    ═══════════════════════════════════════════════════════════ */
+    function getFilteredUsers() {
+      var list = USERS.slice(); /* copy the array */
+
+      /* Filter by active tab */
+      if (activeFilter !== 'all') {
+        list = list.filter(function(u){ return u.status === activeFilter; });
+      }
+
+      /* Filter by search query */
+      if (searchQuery.trim()) {
+        var q = searchQuery.toLowerCase();
+        list = list.filter(function(u){
+          return u.name.toLowerCase().indexOf(q) !== -1 ||
+                 u.handle.toLowerCase().indexOf(q) !== -1;
+        });
+      }
+
+      /* Sort */
+      list.sort(function(a, b){
+        switch(activeSort) {
+          case 'name-a': return a.name.localeCompare(b.name);
+          case 'name-z': return b.name.localeCompare(a.name);
+          case 'fol-d':  return b.fol - a.fol;
+          case 'fol-a':  return a.fol - b.fol;
+          case 'recent': return b.id - a.id;
+          default:       return 0;
+        }
+      });
+
+      return list;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6F - RENDER USER CARDS
+       🔧 BUG FIX: This function now always calls attachCardEvents()
+       at the end, so cards are always clickable after render.
+    ═══════════════════════════════════════════════════════════ */
+    function renderCards() {
+      var grid  = document.getElementById('usersGrid');
+      var users = getFilteredUsers();
+
+      if (!users.length) {
+        grid.innerHTML = '<div class="empty-st"><span class="eico">🔍</span><p>No users match your search.</p></div>';
+        /* Still call attachCardEvents - nothing to attach but harmless */
+        return;
+      }
+
+      /* Build HTML string for all cards */
+      var html = '';
+      users.forEach(function(u, i) {
+        var delay = Math.min(i * 0.05, 0.55);
+        var isSel = selectedIds.has(u.id);
+        /* Button: show Unfollow for mutual/ghost, Follow for fan/new */
+        var actionBtn = (u.status === 'ghost' || u.status === 'mutual')
+          ? '<button class="cbtn unf" data-a="unf" data-id="' + u.id + '">Unfollow</button>'
+          : '<button class="cbtn fol" data-a="fol" data-id="' + u.id + '">Follow</button>';
+
+        html += '<article class="ucard' + (isSel ? ' sel' : '') + '"'
+          + ' data-id="' + u.id + '"'
+          + ' tabindex="0" role="listitem" aria-label="' + u.name + '"'
+          + ' style="animation-delay:' + delay + 's">'
+
+          + '<div class="ctop">'
+          +   '<div class="ccheck" aria-hidden="true">✓</div>'
+          +   '<div class="av-wrap">'
+          +     '<div class="av" style="' + gStyle(u.g) + '" aria-hidden="true">' + u.em + '</div>'
+          +     (u.on ? '<div class="av-online"></div>' : '')
+          +   '</div>'
+          +   '<div class="cinfo">'
+          +     '<div class="cname">' + u.name + '</div>'
+          +     '<div class="chandle">' + u.handle + '</div>'
+          +   '</div>'
+          +   badgeHTML(u.status)
+          + '</div>'
+
+          + '<div class="cstats">'
+          +   '<div class="cst"><span class="csn">' + u.posts + '</span><span class="csl">Posts</span></div>'
+          +   '<div class="cst"><span class="csn">' + fmt(u.fol) + '</span><span class="csl">Followers</span></div>'
+          +   '<div class="cst"><span class="csn">' + fmt(u.fng) + '</span><span class="csl">Following</span></div>'
+          + '</div>'
+
+          + '<div class="cbtns">'
+          +   actionBtn
+          +   '<button class="cbtn viw" data-a="viw" data-id="' + u.id + '">View</button>'
+          + '</div>'
+
+          + '<div class="cadded">Added ' + u.added + '</div>'
+          + '</article>';
+      });
+
+      grid.innerHTML = html;
+
+      /* ─────────────────────────────────────────────────────
+         FIX: Always call attachCardEvents() after rendering.
+         Before this fix, filter/sort/search operations that
+         called renderCards() without then calling attachCardEvents()
+         would leave cards without click handlers - broken!
+      ───────────────────────────────────────────────────── */
+      attachCardEvents();
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6G - ATTACH CLICK EVENTS TO EACH CARD
+    ═══════════════════════════════════════════════════════════ */
+    function attachCardEvents() {
+      document.querySelectorAll('.ucard').forEach(function(card) {
+
+        card.addEventListener('click', function(e) {
+          var btn = e.target.closest('[data-a]');
+          var uid = parseInt(card.dataset.id, 10);
+          var user = USERS.find(function(u){ return u.id === uid; });
+
+          if (!user) return; /* Guard: user must exist */
+
+          if (btn) {
+            var action = btn.dataset.a;
+            if (action === 'unf') {
+              user.status = 'fan';
+              toast('👋', 'Unfollowed <strong>' + user.name + '</strong>');
+              updateCounts(); renderCards();
+            } else if (action === 'fol') {
+              user.status = 'mutual';
+              toast('💜', 'Now following <strong>' + user.name + '</strong>');
+              updateCounts(); renderCards();
+            } else if (action === 'viw') {
+              openModal(user);
+            }
+            return; /* Don't toggle selection when a button was clicked */
+          }
+
+          /* Toggle card selection */
+          if (selectedIds.has(uid)) {
+            selectedIds.delete(uid);
+            card.classList.remove('sel');
+          } else {
+            selectedIds.add(uid);
+            card.classList.add('sel');
+          }
+          updateBulkBar();
+        });
+
+        /* Keyboard accessibility: Enter key activates the card */
+        card.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+      });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6H - BULK ACTIONS BAR
+    ═══════════════════════════════════════════════════════════ */
+    function updateBulkBar() {
+      var bar = document.getElementById('bulkBar');
+      var sel = document.getElementById('bulkSel');
+      var n   = selectedIds.size;
+      if (sel) sel.textContent = n + ' user' + (n !== 1 ? 's' : '') + ' selected';
+      if (bar) bar.classList.toggle('on', n > 0);
+    }
+
+    document.getElementById('bulkUnf').addEventListener('click', function() {
+      var n = selectedIds.size;
+      selectedIds.forEach(function(id) {
+        var u = USERS.find(function(x){ return x.id === id; });
+        if (u && (u.status === 'mutual' || u.status === 'ghost')) u.status = 'fan';
+      });
+      selectedIds.clear();
+      updateBulkBar(); updateCounts(); renderCards();
+      toast('👋', 'Unfollowed ' + n + ' user' + (n !== 1 ? 's' : ''));
+    });
+
+    document.getElementById('bulkCan').addEventListener('click', function() {
+      selectedIds.clear();
+      updateBulkBar();
+      document.querySelectorAll('.ucard').forEach(function(c){ c.classList.remove('sel'); });
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6I - MODAL (user detail popup)
+    ═══════════════════════════════════════════════════════════ */
+    function openModal(user) {
+      modalUser = user;
+      var mAv     = document.getElementById('mAv');
+      var mName   = document.getElementById('mName');
+      var mHandle = document.getElementById('mHandle');
+      var mPosts  = document.getElementById('mPosts');
+      var mFolrs  = document.getElementById('mFolrs');
+      var mFolng  = document.getElementById('mFolng');
+      if (mAv)     { mAv.style.cssText = gStyle(user.g); mAv.textContent = user.em; }
+      if (mName)   mName.textContent   = user.name;
+      if (mHandle) mHandle.textContent = user.handle;
+      if (mPosts)  mPosts.textContent  = user.posts;
+      if (mFolrs)  mFolrs.textContent  = fmt(user.fol);
+      if (mFolng)  mFolng.textContent  = fmt(user.fng);
+      document.getElementById('mOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('mOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+      modalUser = null;
+    }
+
+    document.getElementById('mClose').addEventListener('click', closeModal);
+
+    document.getElementById('mOverlay').addEventListener('click', function(e) {
+      if (e.target === document.getElementById('mOverlay')) closeModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('mFolBtn').addEventListener('click', function() {
+      if (!modalUser) return;
+      modalUser.status = 'mutual';
+      toast('💜', 'Following <strong>' + modalUser.name + '</strong>');
+      updateCounts(); renderCards(); closeModal();
+    });
+
+    document.getElementById('mUnfBtn').addEventListener('click', function() {
+      if (!modalUser) return;
+      modalUser.status = 'fan';
+      toast('👋', 'Unfollowed <strong>' + modalUser.name + '</strong>');
+      updateCounts(); renderCards(); closeModal();
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6J - FILTER TABS
+       🔧 FIX: Removed duplicate attachCardEvents() call.
+       renderCards() now handles it internally (Section 6F).
+    ═══════════════════════════════════════════════════════════ */
+    document.querySelectorAll('.tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        activeFilter = tab.dataset.f;
+        document.querySelectorAll('.tab').forEach(function(t) {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        selectedIds.clear();
+        updateBulkBar();
+        renderCards(); /* renderCards() calls attachCardEvents() inside */
+      });
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6K - SEARCH + SORT
+    ═══════════════════════════════════════════════════════════ */
+    document.getElementById('srchIn').addEventListener('input', function(e) {
+      searchQuery = e.target.value;
+      renderCards(); /* renderCards() calls attachCardEvents() inside */
+    });
+
+    document.getElementById('sortSel').addEventListener('change', function(e) {
+      activeSort = e.target.value;
+      renderCards(); /* renderCards() calls attachCardEvents() inside */
+    });
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6L - RENDER ACTIVITY LOG
+       🔧 FIX: Stagger delay now uses the element's index in
+       the .act-item NodeList - not the IntersectionObserver's
+       batch entries index (which was unreliable and could be
+       out of order when multiple items entered at once).
+    ═══════════════════════════════════════════════════════════ */
+    function renderActivity() {
+      var log = document.getElementById('actLog');
+      var evLabel = { 'followed':'+ Followed', 'unfollowed':'− Unfollowed', 'new-f':'★ New Follower' };
+      var evDesc  = { 'followed':'you followed them', 'unfollowed':'you unfollowed them', 'new-f':'started following you' };
+
+      var html = '';
+      ACTIVITY.forEach(function(a) {
+        html += '<div class="act-item" role="listitem">'
+          + '<div class="act-av" style="' + gStyle(a.g) + '">' + a.em + '</div>'
+          + '<div class="act-text">'
+          +   '<div class="act-main"><strong>' + a.user + '</strong> - ' + (evDesc[a.ev] || a.ev) + '</div>'
+          +   '<div class="act-time">' + a.time + ' &middot; ' + a.handle + '</div>'
+          + '</div>'
+          + '<span class="act-ev ' + a.ev + '">' + (evLabel[a.ev] || a.ev) + '</span>'
+          + '</div>';
+      });
+      log.innerHTML = html;
+
+      /* FIX: Use querySelectorAll index for stagger - reliable DOM order */
+      var items = document.querySelectorAll('.act-item');
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            /* Get this element's position among all .act-item elements */
+            var domIdx = Array.prototype.indexOf.call(items, entry.target);
+            var delay  = domIdx * 90; /* 90ms stagger between items */
+            setTimeout(function() {
+              entry.target.classList.add('show');
+            }, delay);
+          }
+        });
+      }, { threshold: 0.12 });
+
+      items.forEach(function(el) { observer.observe(el); });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6M - RENDER BAR CHART
+       🔧 FIX: transform-origin: bottom center is in CSS on .bar
+       so the grow animation starts from the bottom correctly.
+    ═══════════════════════════════════════════════════════════ */
+    function renderChart() {
+      var chartEl  = document.getElementById('barChart');
+      var labelsEl = document.getElementById('chartLbls');
+      var allVals  = [];
+      CHART.forEach(function(d){ allVals.push(d.f); allVals.push(d.u); });
+      var maxVal   = Math.max.apply(null, allVals);
+
+      var chartHTML  = '';
+      var labelsHTML = '';
+
+      CHART.forEach(function(d, i) {
+        var fPct = ((d.f / maxVal) * 100).toFixed(1);
+        var uPct = ((d.u / maxVal) * 100).toFixed(1);
+        var fDelay = (0.1 + i * 0.1).toFixed(2);
+        var uDelay = (0.15 + i * 0.1).toFixed(2);
+
+        chartHTML += '<div class="bgrp">'
+          + '<div class="bar fb" style="height:' + fPct + '%;animation-delay:' + fDelay + 's"'
+          +   ' data-v="+' + d.f + '" aria-label="New follows: ' + d.f + '"></div>'
+          + '<div class="bar ub" style="height:' + uPct + '%;animation-delay:' + uDelay + 's"'
+          +   ' data-v="-' + d.u + '" aria-label="Unfollows: ' + d.u + '"></div>'
+          + '</div>';
+
+        labelsHTML += '<div class="chart-lbl">' + d.d + '</div>';
+      });
+
+      chartEl.innerHTML  = chartHTML;
+      labelsEl.innerHTML = labelsHTML;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6N - SCROLL REVEAL
+       IntersectionObserver watches .sr elements and adds .on
+       when they scroll into the visible area of the page.
+    ═══════════════════════════════════════════════════════════ */
+    function initScrollReveal() {
+      var observer = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) e.target.classList.add('on');
+        });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.sr').forEach(function(el) { observer.observe(el); });
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6O - COPY ALL SOURCE CODE BUTTON
+       ─────────────────────────────────────────────────────────
+       🔧 FULL FIX EXPLAINED:
+
+       Method 1 - Modern Clipboard API:
+         navigator.clipboard.writeText() - async, works on HTTPS.
+         Writes _RAW (the original pre-render snapshot) to clipboard.
+
+       Method 2 - Fallback textarea (works everywhere):
+         Creates a hidden <textarea>, selects its text, and uses
+         the legacy document.execCommand('copy').
+         This works in HTTP, older browsers, file:// protocol,
+         and any environment that blocks the Clipboard API.
+
+       Both methods copy _RAW - the clean original source. ✅
+    ═══════════════════════════════════════════════════════════ */
+
+    /* Fallback copy using hidden textarea */
+    function copyFallback(text) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', ''); /* Prevent virtual keyboard on mobile */
+      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;pointer-events:none;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      /* For iOS Safari */
+      ta.setSelectionRange(0, ta.value.length);
+      var success = false;
+      try {
+        success = document.execCommand('copy');
+      } catch(err) {
+        success = false;
+      } finally {
+        document.body.removeChild(ta);
+      }
+      return success;
+    }
+
+    /* Main copy handler - tries clipboard API first, then fallback */
+    function copySourceCode() {
+      var btn     = document.getElementById('copyBtn');
+      var icoEl   = btn ? btn.querySelector('.ico') : null;
+
+      /* Visual "copying…" state */
+      if (icoEl) icoEl.textContent = '⏳';
+      if (btn)   btn.disabled = true;
+
+      function onSuccess() {
+        toast('✅', '<strong>Source code copied!</strong> Paste anywhere with Ctrl+V.');
+        if (icoEl) icoEl.textContent = '✅';
+        setTimeout(function() {
+          if (icoEl) icoEl.textContent = '📋';
+          if (btn)   btn.disabled = false;
+        }, 2800);
+      }
+
+      function onFail() {
+        toast('⚠️', 'Copy failed. Please use Ctrl+U to view page source.');
+        if (icoEl) icoEl.textContent = '📋';
+        if (btn)   btn.disabled = false;
+      }
+
+      /* Try modern Clipboard API first */
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(_RAW).then(onSuccess).catch(function() {
+          /* If clipboard API fails, try fallback */
+          var ok = copyFallback(_RAW);
+          if (ok) onSuccess(); else onFail();
+        });
+      } else {
+        /* Clipboard API not available - use fallback directly */
+        var ok = copyFallback(_RAW);
+        if (ok) onSuccess(); else onFail();
+      }
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', copySourceCode);
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6P - FOOTER YEAR (auto-updates every year)
+       🎓 STUDENT: new Date().getFullYear() always returns the
+       current 4-digit year. No manual updates ever needed! 🗓️
+    ═══════════════════════════════════════════════════════════ */
+    var fyearEl = document.getElementById('fyear');
+    if (fyearEl) fyearEl.textContent = new Date().getFullYear();
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6Q - PWA SERVICE WORKER
+       Makes the site work offline. We create a Blob URL for the
+       SW code so no external file is needed. 🔧
+    ═══════════════════════════════════════════════════════════ */
+    if ('serviceWorker' in navigator) {
+      try {
+        var swCode = "var C='ak-tracker-v3';"
+          + "self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll(['/']);}));});"
+          + "self.addEventListener('fetch',function(e){e.respondWith(caches.match(e.request).then(function(r){return r||fetch(e.request);}));});";
+        var swBlob = new Blob([swCode], { type: 'application/javascript' });
+        var swURL  = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swURL).catch(function(){});
+      } catch(e) { /* Service worker registration is optional */ }
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 6R - SIMULATED LIVE FOLLOWER ALERTS
+       Every 35 seconds, a "new follower" toast appears to
+       make the tracker feel alive and real-time! ⚡
+       (No India-related names - replaced with global names.)
+    ═══════════════════════════════════════════════════════════ */
+    var LIVE_NAMES = ['alex.creates', 'nova.design', 'codewave_', 'pixel.artist', 'dev.journal'];
+    var liveIdx = 0;
+    setInterval(function() {
+      var name = LIVE_NAMES[liveIdx % LIVE_NAMES.length];
+      toast('📲', '<strong>@' + name + '</strong> just followed you!');
+      liveIdx++;
+    }, 35000);
+
+    /* ═══════════════════════════════════════════════════════════
+       SECTION 7 - INITIALIZE EVERYTHING 🚀
+       This runs all render functions when the page first loads.
+       Order matters: profile → stats → tabs → cards → activity → chart → reveal
+    ═══════════════════════════════════════════════════════════ */
+    function init() {
+      fillProfile();       /* Profile hero stats & insights  */
+      renderStats();       /* Summary number cards           */
+      updateCounts();      /* Filter tab count badges        */
+      renderCards();       /* User card grid (+ attachEvents)*/
+      renderActivity();    /* Activity log                   */
+      renderChart();       /* 7-day bar chart                */
+      initScrollReveal();  /* Scroll-triggered animations    */
+
+      /* Welcome toast */
+      setTimeout(function() {
+        toast('👋', 'Welcome back, <strong>Avneet</strong>! Tracker is live.');
+      }, 900);
+    }
+
+    /* 🚀 START THE APP */
+    init();
+
+  </script>
+</body>
+</html>
